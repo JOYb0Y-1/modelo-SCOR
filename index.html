@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Modelo SCOR — Precotex S.A.C.</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --primary: 262 83% 58%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --border: 214.3 31.8% 91.4%;
+    --radius: 0.75rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: 222.2 84% 4.9%;
+      --foreground: 210 40% 98%;
+      --card: 222.2 84% 4.9%;
+      --card-foreground: 210 40% 98%;
+      --primary: 263 70% 66%;
+      --primary-foreground: 222.2 47.4% 11.2%;
+      --secondary: 217.2 32.6% 17.5%;
+      --secondary-foreground: 210 40% 98%;
+      --muted: 217.2 32.6% 17.5%;
+      --muted-foreground: 215 20.2% 65.1%;
+      --border: 217.2 32.6% 17.5%;
+    }
+  }
+
+  * { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
+  body {
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+    min-height: 100vh;
+  }
+
+  .card-surface {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+  }
+
+  .muted-surface { background: hsl(var(--muted)); }
+  .text-muted { color: hsl(var(--muted-foreground)); }
+
+  .col-supplier-tier2 { background: #22D3EE; }
+  .col-supplier-tier1 { background: #3B82F6; }
+  .col-company        { background: #1E3A8A; }
+  .col-customer-tier1 { background: #FACC15; }
+  .col-customer-tier2 { background: #FDE68A; }
+
+  .col-supplier-tier2-dark { background: #0E7490; }
+  .col-supplier-tier1-dark { background: #1E3A8A; }
+  .col-customer-tier1-dark { background: #CA8A04; }
+  .col-customer-tier2-dark { background: #B45309; }
+
+  .plan-ellipse {
+    background: #7C3AED;
+    color: white;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .flow-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    background: #2563EB;
+    color: white;
+    font-size: 11px;
+    font-weight: 500;
+    border-radius: 4px 12px 12px 4px;
+    white-space: nowrap;
+    position: relative;
+  }
+  .flow-arrow::after {
+    content: "";
+    position: absolute;
+    right: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border-left: 8px solid #2563EB;
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+  }
+
+  .flow-arrow-return {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    background: #1E40AF;
+    color: white;
+    font-size: 11px;
+    font-weight: 500;
+    border-radius: 12px 4px 4px 12px;
+    white-space: nowrap;
+    position: relative;
+  }
+  .flow-arrow-return::before {
+    content: "";
+    position: absolute;
+    left: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border-right: 8px solid #1E40AF;
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+  }
+
+  .column-box {
+    border-radius: 10px;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 320px;
+    position: relative;
+  }
+
+  .column-label {
+    color: hsl(var(--muted-foreground));
+    font-size: 12px;
+    text-align: center;
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+
+  .company-label {
+    color: hsl(var(--muted-foreground));
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  .flow-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+    height: 26px;
+    padding: 0 4px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 500;
+    background: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+    border: 1px solid hsl(var(--border));
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .connector-line {
+    stroke: hsl(var(--muted-foreground));
+    stroke-width: 1.5;
+    fill: none;
+  }
+
+  .scor-code {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    padding: 1px 6px;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+    color: white;
+  }
+
+  @media print {
+    body { padding: 0; }
+    .no-print { display: none; }
+  }
+</style>
+</head>
+<body class="min-h-screen">
+
+<main class="max-w-7xl mx-auto px-6 py-10">
+
+  <header class="mb-8 flex items-start justify-between flex-wrap gap-4">
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight">Modelo SCOR</h1>
+      <p class="text-sm text-muted mt-1">Aplicado a Precotex S.A.C. · Cadena textil exportadora Lima → EE.UU.</p>
+    </div>
+    <div class="flex gap-2 no-print">
+      <span class="badge">Nivel 1, 2 y 3</span>
+      <span class="badge">Configuración sS2 · sM2 · sD2</span>
+    </div>
+  </header>
+
+  <section class="card-surface p-8 mb-8">
+
+    <div class="flex justify-center mb-6">
+      <div class="plan-ellipse px-12 py-5 text-base" style="min-width: 320px;">
+        <div>
+          <div class="text-[10px] tracking-widest opacity-80">sP1 · PLAN</div>
+          <div class="text-base font-semibold mt-0.5">Planificación de la cadena de suministro</div>
+          <div class="text-[11px] opacity-90 mt-0.5">S&amp;OP mensual · PCP + Gerencia General</div>
+        </div>
+      </div>
+    </div>
+
+    <svg viewBox="0 0 1000 60" preserveAspectRatio="none" class="w-full h-12 -mb-4">
+      <path d="M 500 0 Q 500 30 150 55" class="connector-line"/>
+      <path d="M 500 0 Q 500 25 330 55" class="connector-line"/>
+      <path d="M 500 0 L 500 55" class="connector-line"/>
+      <path d="M 500 0 Q 500 25 670 55" class="connector-line"/>
+      <path d="M 500 0 Q 500 30 850 55" class="connector-line"/>
+    </svg>
+
+    <div class="grid grid-cols-5 gap-2 mb-3">
+      <div class="flex justify-center">
+        <div class="plan-ellipse px-3 py-2 text-[11px] leading-tight" style="max-width: 150px;">
+          <div>
+            <div class="text-[9px] tracking-wider opacity-80">sP2</div>
+            <div>Plan Source</div>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-center">
+        <div class="plan-ellipse px-3 py-2 text-[11px] leading-tight" style="max-width: 150px;">
+          <div>
+            <div class="text-[9px] tracking-wider opacity-80">sP2 / sP3</div>
+            <div>Plan interno</div>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-center">
+        <div class="plan-ellipse px-3 py-2 text-[11px] leading-tight" style="max-width: 150px;">
+          <div>
+            <div class="text-[9px] tracking-wider opacity-80">sP3</div>
+            <div>Plan Make</div>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-center">
+        <div class="plan-ellipse px-3 py-2 text-[11px] leading-tight" style="max-width: 150px;">
+          <div>
+            <div class="text-[9px] tracking-wider opacity-80">sP4</div>
+            <div>Plan Deliver</div>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-center">
+        <div class="plan-ellipse px-3 py-2 text-[11px] leading-tight" style="max-width: 150px;">
+          <div>
+            <div class="text-[9px] tracking-wider opacity-80">sP5</div>
+            <div>Plan Return</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-5 gap-2">
+
+      <div>
+        <div class="column-box col-supplier-tier2">
+          <div>
+            <div class="text-white text-[10px] text-center tracking-wider opacity-90 mb-1">PROVEEDOR DEL PROVEEDOR</div>
+            <div class="text-white text-xs text-center font-medium leading-tight mb-3">Hilanderías<br/>Perú</div>
+          </div>
+          <div class="flex items-start justify-end pr-1">
+            <div class="flow-arrow text-[10px]">
+              <span class="scor-code mr-1">sD2</span> Distribución
+            </div>
+          </div>
+          <div style="height: 20px;"></div>
+          <div style="height: 20px;"></div>
+          <div class="flex justify-start">
+            <div class="flow-arrow-return text-[10px]">
+              <span class="scor-code mr-1">sSR1</span> Devolución
+            </div>
+          </div>
+        </div>
+        <div class="column-label">
+          <div class="font-medium text-foreground text-xs">Proveedor del proveedor</div>
+          <div class="text-[11px] mt-1">Tren · Creditex · Filasur<br/>(hilo algodón Pima/Tangüis)</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="column-box col-supplier-tier1">
+          <div>
+            <div class="text-white text-[10px] text-center tracking-wider opacity-90 mb-1">PROVEEDOR INTERNO</div>
+            <div class="text-white text-xs text-center font-medium leading-tight mb-2">Almacén MP<br/>Precotex</div>
+          </div>
+
+          <div class="flex items-center justify-start pl-1">
+            <div class="flow-arrow text-[10px]">
+              <span class="scor-code mr-1">sS2</span> Adquisición
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end pr-1">
+            <div class="flow-arrow text-[10px]">
+              <span class="scor-code mr-1">sM2</span> Fabricación
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end pr-1">
+            <div class="flow-arrow text-[10px]">
+              <span class="scor-code mr-1">sD2</span> Distribución
+            </div>
+          </div>
+
+          <div class="flex items-center justify-start pl-1">
+            <div class="flow-arrow-return text-[10px]">
+              <span class="scor-code mr-1">sSR1</span> Devolución
+            </div>
+          </div>
+        </div>
+        <div class="column-label">
+          <div class="font-medium text-foreground text-xs">Proveedor (interno)</div>
+          <div class="text-[11px] mt-1">Laboratorio · WMS<br/>tintes · avíos · YKK</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="column-box col-company" style="min-height: 340px;">
+          <div>
+            <div class="text-white text-[10px] text-center tracking-wider opacity-90 mb-1">TU COMPAÑÍA</div>
+            <div class="text-white text-sm text-center font-semibold leading-tight mb-3">Precotex S.A.C.</div>
+            <div class="text-white text-[10px] text-center opacity-80 mb-2">Ate · Huachipa · Independencia</div>
+          </div>
+
+          <div class="flex items-center justify-start pl-1">
+            <div class="flow-arrow text-[10px]">
+              <span class="scor-code mr-1">sS2</span> Adquisición
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center">
+            <div class="flow-arrow text-[10px]">
+              <span class="scor-code mr-1">sM2</span> Fabricación
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end pr-1">
+            <div class="flow-arrow text-[10px]">
+              <span class="scor-code mr-1">sD2</span> Distribución
+            </div>
+          </div>
+
+          <div class="flex items-center justify-start pl-1">
+            <div class="flow-arrow-return text-[10px]">
+              <span class="scor-code mr-1">sDR1</span> Devolución
+            </div>
+          </div>
+        </div>
+        <div class="company-label">
+          <div class="font-semibold text-foreground text-sm">Precotex S.A.C.</div>
+          <div class="text-[11px] mt-1 text-muted">Hilado · Teñido · Tejeduría · Corte<br/>Costura · Bordado · Acabado</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="column-box col-customer-tier1">
+          <div>
+            <div class="text-amber-900 text-[10px] text-center tracking-wider font-semibold mb-1">CLIENTE INTERNO</div>
+            <div class="text-amber-900 text-xs text-center font-semibold leading-tight mb-2">Marca / Bróker</div>
+          </div>
+
+          <div class="flex items-center justify-start pl-1">
+            <div class="flow-arrow text-[10px]">
+              <span class="scor-code mr-1">sS2</span> Adquisición
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end pr-1">
+            <div class="flow-arrow text-[10px]">
+              <span class="scor-code mr-1">sM2</span> Fabricación
+            </div>
+          </div>
+
+          <div class="flex items-center justify-start pl-1">
+            <div class="flow-arrow text-[10px]">
+              <span class="scor-code mr-1">sD2</span> Distribución
+            </div>
+          </div>
+
+          <div class="flex items-center justify-start pl-1">
+            <div class="flow-arrow-return text-[10px]">
+              <span class="scor-code mr-1">sDR1</span> Devolución
+            </div>
+          </div>
+        </div>
+        <div class="column-label">
+          <div class="font-medium text-foreground text-xs">Cliente (interno)</div>
+          <div class="text-[11px] mt-1">Coach · Psycho Bunny<br/>Tory Burch · Eileen Fisher</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="column-box col-customer-tier2">
+          <div>
+            <div class="text-amber-900 text-[10px] text-center tracking-wider font-semibold mb-1">CLIENTE DEL CLIENTE</div>
+            <div class="text-amber-900 text-xs text-center font-semibold leading-tight mb-3">Retail<br/>EE.UU.</div>
+          </div>
+          <div class="flex items-center justify-start pl-1">
+            <div class="flow-arrow text-[10px]">
+              <span class="scor-code mr-1">sD2</span> Distribución
+            </div>
+          </div>
+          <div style="height: 20px;"></div>
+          <div style="height: 20px;"></div>
+          <div class="flex justify-start">
+            <div class="flow-arrow-return text-[10px]">
+              <span class="scor-code mr-1">sDR1</span> Devolución
+            </div>
+          </div>
+        </div>
+        <div class="column-label">
+          <div class="font-medium text-foreground text-xs">Cliente del cliente</div>
+          <div class="text-[11px] mt-1">Tiendas físicas y<br/>e-commerce · EE.UU.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="mt-8 pt-6 border-t border-[hsl(var(--border))]">
+      <div class="text-[11px] tracking-widest text-muted text-center mb-2">ENABLE · sE1 — sE11</div>
+      <div class="muted-surface rounded-lg px-4 py-3 text-center">
+        <p class="text-xs text-muted leading-relaxed">
+          Reglas de negocio · Desempeño · Datos · RR.HH. · Activos · Contratos · Red · Cumplimiento · Riesgo · Adquisiciones · Tecnología
+        </p>
+        <p class="text-[11px] text-muted mt-1">
+          IMS · WCA (Intertek) · FAMA (Disney) · BCI · U.S. Cotton Trust Protocol · OEKO-TEX (en evaluación)
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-6 flex flex-wrap gap-4 text-[11px] text-muted justify-center">
+      <div class="flex items-center gap-1.5">
+        <span class="legend-dot col-supplier-tier2"></span> Hilanderías (nivel 2)
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="legend-dot col-supplier-tier1"></span> Proveedor interno
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="legend-dot col-company"></span> Precotex
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="legend-dot col-customer-tier1"></span> Marca cliente
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="legend-dot col-customer-tier2"></span> Consumidor final
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="legend-dot" style="background: #2563EB;"></span> Flujo directo
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="legend-dot" style="background: #1E40AF;"></span> Flujo de retorno
+      </div>
+    </div>
+
+  </section>
+
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+    <div class="card-surface p-5">
+      <div class="text-[10px] tracking-widest text-muted mb-2">CONFIGURACIÓN SCOR</div>
+      <div class="text-xl font-semibold mb-1">Make-to-Order puro</div>
+      <div class="text-xs text-muted leading-relaxed">
+        sP1–sP5 · sS2 · sM2 · sD2 · sSR1 + sDR1 · sE1–sE11<br/>
+        24 categorías activas de las 26 disponibles
+      </div>
+    </div>
+    <div class="card-surface p-5">
+      <div class="text-[10px] tracking-widest text-muted mb-2">CLIENTES PRINCIPALES</div>
+      <div class="text-xl font-semibold mb-1">Marcas premium EE.UU.</div>
+      <div class="text-xs text-muted leading-relaxed">
+        Coach · Psycho Bunny · Tory Burch · Eileen Fisher · Greyson · Monastery · MOQ 500 uds
+      </div>
+    </div>
+    <div class="card-surface p-5">
+      <div class="text-[10px] tracking-widest text-muted mb-2">PROCESO CRÍTICO</div>
+      <div class="text-xl font-semibold mb-1">Costura · sM2.3</div>
+      <div class="text-xs text-muted leading-relaxed">
+        Defectos 5–12% · Eficiencia 58–70% (Rojas, 2021) · Palanca Lean prioritaria
+      </div>
+    </div>
+  </section>
+
+  <section class="card-surface p-8">
+    <div class="flex items-center justify-between mb-6 flex-wrap gap-2">
+      <div>
+        <h2 class="text-xl font-semibold">Cómo leer el modelo</h2>
+        <p class="text-sm text-muted mt-1">Cada columna representa un eslabón de la cadena; cada flecha es una categoría SCOR.</p>
+      </div>
+      <span class="badge">Basado en plantilla IONOS</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <div>
+        <div class="flex items-center gap-2 mb-3">
+          <span class="legend-dot" style="background: #2563EB;"></span>
+          <span class="font-medium text-sm">Flujo directo (materiales)</span>
+        </div>
+        <ul class="text-xs text-muted space-y-1.5 leading-relaxed">
+          <li><code class="text-xs">sS2</code> · Adquisición Make-to-Order de hilo, tintes y avíos</li>
+          <li><code class="text-xs">sM2</code> · Fabricación bajo pedido con tech pack del cliente</li>
+          <li><code class="text-xs">sD2</code> · Distribución marítima FOB Callao → EE.UU.</li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="flex items-center gap-2 mb-3">
+          <span class="legend-dot" style="background: #1E40AF;"></span>
+          <span class="font-medium text-sm">Flujo de retorno</span>
+        </div>
+        <ul class="text-xs text-muted space-y-1.5 leading-relaxed">
+          <li><code class="text-xs">sSR1</code> · Devolución de hilo defectuoso a hilanderías</li>
+          <li><code class="text-xs">sDR1</code> · Recepción de reclamos de marcas por defectos</li>
+          <li>Análisis de causa raíz con 8D e Ishikawa para cerrar el ciclo</li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="flex items-center gap-2 mb-3">
+          <span class="legend-dot" style="background: #7C3AED;"></span>
+          <span class="font-medium text-sm">Planificación (sP1–sP5)</span>
+        </div>
+        <ul class="text-xs text-muted space-y-1.5 leading-relaxed">
+          <li><code class="text-xs">sP1</code> · S&amp;OP mensual que sincroniza toda la cadena</li>
+          <li><code class="text-xs">sP2–sP5</code> · Planes locales por macroproceso</li>
+          <li>Herramientas TO-BE: FastReactPlan APS + Datatex NOW ERP textil</li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="flex items-center gap-2 mb-3">
+          <span class="legend-dot muted-surface border"></span>
+          <span class="font-medium text-sm">Enable (sE1–sE11)</span>
+        </div>
+        <ul class="text-xs text-muted space-y-1.5 leading-relaxed">
+          <li>Procesos transversales que sostienen los cinco macroprocesos</li>
+          <li>Certificaciones: WCA, FAMA, BCI, U.S. Cotton Trust Protocol</li>
+          <li>OEKO-TEX en evaluación · Integración con GRI / SustainableSCOR</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="mt-10 text-center text-[11px] text-muted">
+    Modelo SCOR Digital Standard · ASCM 2020 · Aplicado a Precotex S.A.C. — Lima, Perú
+  </footer>
+
+</main>
+
+</body>
+</html>
